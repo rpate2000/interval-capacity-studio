@@ -4,6 +4,15 @@
 
 [Open the interactive studio](https://rpate2000.github.io/interval-capacity-studio/) · [Read the model](studio.py) · [Review the independent SQL audit](audit.sql)
 
+
+## Technical skills demonstrated
+
+| Skill | Working evidence |
+| --- | --- |
+| Forecasting and temporal backtesting | [Calendar and last-week forecasts](studio.py), [tests](test_studio.py) |
+| SQL analytics and independent parity | [Audit query](audit.sql) and [parity checks](audit.py) |
+| Workforce analytics and dashboard design | [Interval drill-down and CSV export](view.js) |
+
 ## Decision and findings
 
 A workforce lead needs a next-day staffing plan at 30-minute resolution. The decision is not simply which model has the least error: a missed peak and an idle seat have different consequences. The out-of-time evaluation covers **96,768** site intervals. All figures below are simulated.
