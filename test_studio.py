@@ -1,3 +1,4 @@
+import base64
 import unittest
 from studio import CAL, DAYS, SITES, SLOTS, TRAIN, evaluate, fit_lift, forecast, percentile, seats
 
@@ -49,6 +50,30 @@ class TestStudio(unittest.TestCase):
         self.assertGreater(calendar[3], baseline[3])
         self.assertLess(buffered[3], calendar[3])
         self.assertGreater(buffered[5], calendar[5])
+
+    def test_site_extract_reconstructs_default_roster(self):
+        for g, encoded in enumerate(self.d["site_evidence"]):
+            raw = base64.b64decode(encoded, validate=True)
+            per_day = self.d["sites_per_cohort"] * SLOTS * 3
+            self.assertEqual(len(raw), (DAYS-CAL) * per_day)
+            for j, dates in enumerate(self.d["curves"]):
+                rows = [[0] * 4 for _ in range(SLOTS)]
+                close = [[0] * 3 for _ in range(3)]
+                seconds = self.d["planned_aht"][g] + (35 if self.d["campaign"][j][g] else 0)
+                for site in range(self.d["sites_per_cohort"]):
+                    for i in range(SLOTS):
+                        offset = j * per_day + (site * SLOTS + i) * 3
+                        baseline, calendar, required = raw[offset:offset+3]
+                        rows[i][3] += required
+                        buffered = calendar + self.d["buffers"][g][i//12]
+                        for policy, pred in enumerate((baseline, calendar, buffered)):
+                            estimate = seats(pred * seconds)
+                            rows[i][policy] += estimate
+                            close[policy][0] += int(estimate < required)
+                            close[policy][1] += max(0, required-estimate)
+                            close[policy][2] += max(0, estimate-required)
+                self.assertEqual(rows, [row[3:7] for row in dates[g]])
+                self.assertEqual(close, [m[3:6] for m in self.d["daily"][j][g]])
 
     def test_formula_and_nearest_rank(self):
         self.assertEqual(seats(0), 0)

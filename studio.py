@@ -1,5 +1,6 @@
 """Deterministic synthetic contact-centre demand, backtest and staffing plan."""
 import argparse
+import base64
 import csv
 import gzip
 import json
@@ -89,6 +90,7 @@ def evaluate(raw_path=None):
     history, residuals = {}, defaultdict(list)
     daily, total = defaultdict(lambda: [[0] * 8 for _ in POLICIES]), defaultdict(lambda: [[0] * 8 for _ in POLICIES])
     curve = defaultdict(lambda: [0] * 8)
+    site_evidence = [bytearray() for _ in COHORTS]
     buffers, uplift = None, None
     raw = gzip.open(raw_path, "wt", newline="") if raw_path else None
     writer = csv.writer(raw) if raw else None
@@ -113,6 +115,7 @@ def evaluate(raw_path=None):
                         buffers = {k: max(0, percentile(v, .80)) for k, v in residuals.items()}
                     buffered = f + buffers[slot]
                     demand_seats = seats(actual * actual_aht)
+                    site_evidence[group].extend((b, f, demand_seats))
                     staffing = [seats(pred * (AHT[group] + (35 if event else 0))) for pred in (b, f, buffered)]
                     cc = curve[d, group, i]
                     increments = (actual, b, f, staffing[0], staffing[1], staffing[2], demand_seats, buffered)
@@ -135,7 +138,8 @@ def evaluate(raw_path=None):
             "curves": [[[curve[d, g, i] for i in range(SLOTS)] for g in range(4)] for d in range(CAL, DAYS)],
             "daily": [[daily[d, g] for g in range(4)] for d in range(CAL, DAYS)],
             "campaign": [[campaign(d, g) for g in range(4)] for d in range(CAL, DAYS)],
-            "uplift": uplift, "buffers": [[buffers[g, block] for block in range(4)] for g in range(4)]}
+            "uplift": uplift, "planned_aht": AHT, "sites_per_cohort": SITES // len(COHORTS),
+            "site_evidence": [base64.b64encode(x).decode("ascii") for x in site_evidence], "buffers": [[buffers[g, block] for block in range(4)] for g in range(4)]}
 
 
 def main():

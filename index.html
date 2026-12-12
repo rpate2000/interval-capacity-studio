@@ -8,6 +8,14 @@
 <div class="trail"><span><strong>387,072</strong> synthetic site intervals</span><span><strong>72</strong> simulated sites</span><span><strong>96,768</strong> held-out intervals</span><span><strong>30 min</strong> roster decisions</span></div>
 <section id="workbench" aria-labelledby="bench-title"><div class="section-head"><div><p class="eyebrow">01 / SHIFT SCORE</p><h2 id="bench-title">Where does coverage break?</h2></div><button id="export" type="button">Export selected day CSV ↓</button></div>
 <div class="filters"><label>Demand cohort<select id="cohort"></select></label><label>Holdout date<select id="date"></select></label><label>Roster policy<select id="policy"></select></label></div>
+<fieldset class="assumptions"><legend>Roster assumptions</legend>
+<div class="levers">
+<label for="occupancy">Occupancy <output id="occ-val" for="occupancy">83%</output><input id="occupancy" type="range" min="70" max="95" step="1" value="83"></label>
+<label for="shrinkage">Shrinkage <output id="shr-val" for="shrinkage">27%</output><input id="shrinkage" type="range" min="10" max="45" step="1" value="27"></label>
+<label for="handling">Planned handle time <output id="aht-val" for="handling">100% of base</output><input id="handling" type="range" min="80" max="125" step="1" value="100"></label>
+<button id="reset-assumptions" type="button">Reset assumptions</button>
+</div><p class="hint">These controls change planned seats, not demand or the benchmark. Required seats use observed workload and the fixed reference of 83% occupancy and 27% shrinkage.</p>
+</fieldset>
 <div class="stage"><div class="chart-head"><div><h3>Required vs. rostered seats</h3><p id="caption"></p></div><div class="legend"><span class="actual">Required</span><span class="roster">Rostered</span></div></div>
 <svg id="chart" viewBox="0 0 760 255" role="img" aria-label="Required and rostered seats along a day" preserveAspectRatio="xMidYMid meet"></svg>
 <div id="ribbon-label"><b>Site-pooled slot gap</b><span>Rose = total required exceeds total roster</span></div><div id="ribbon" aria-label="Select a half-hour interval"></div><div id="inspection" role="status"></div>
@@ -15,7 +23,7 @@
 <div class="readouts" id="readouts"></div></section>
 <section id="tradeoffs"><p class="eyebrow">02 / POLICY AUDIT</p><h2>When accuracy isn’t coverage</h2><p id="narrative"></p><div class="table-wrap" tabindex="0" aria-label="Scrollable policy comparison"><table><caption id="table-caption"></caption><thead><tr><th>Policy</th><th>WAPE</th><th>Bias</th><th>Understaffed</th><th>Short seat-hours</th><th>Excess seat-hours</th></tr></thead><tbody id="comparison"></tbody></table></div><p class="hint">WAPE divides total absolute arrivals error by total arrivals. Bias uses signed error: negative means underforecasting. Buffered volumes are planning inputs, not an accuracy model.</p></section>
 <section class="method"><p class="eyebrow">03 / METHOD NOTES</p><h2>The design behind the test</h2>
-<div class="notes"><article><h3>Fit, calibrate, freeze</h3><p>Days 1–70 estimate scheduled campaign uplift. Days 71–84 set a nonnegative 80th-percentile residual buffer by cohort and six-hour block. Days 85–112 test frozen parameters. Lag features only use completed prior days.</p></article><article><h3>Convert load to seats</h3><p>Expected arrivals × planned handling time ÷ effective seconds per seat, rounded up. A seat supplies 30 minutes × 83% occupancy × 73% on-roster availability.</p></article><article><h3>Use with care</h3><p>All data are fictional. Excess seat-hours are a capacity proxy, not costs; no queueing, multi-skill transfers, legal shift constraints or abandonment are modeled.</p></article></div>
+<div class="notes"><article><h3>Fit, calibrate, freeze</h3><p>Days 1–70 estimate scheduled campaign uplift. Days 71–84 set a nonnegative 80th-percentile residual buffer by cohort and six-hour block. Days 85–112 test frozen parameters. Lag features only use completed prior days.</p></article><article><h3>Convert load to seats</h3><p>Expected arrivals × planned handling time ÷ effective seconds per seat, rounded up for each site. The starting plan uses 83% occupancy and 73% on-roster availability. Changing assumptions recalculates the plan while the observed reference stays fixed.</p></article><article><h3>Use with care</h3><p>All data are fictional. Excess seat-hours are a capacity proxy, not costs; no queueing, multi-skill transfers, legal shift constraints or abandonment are modeled.</p></article></div>
 </section>
 </main><footer class="shell">INTERVAL CAPACITY STUDIO <span>Synthetic case study · Reproducible in Python</span></footer>
 </body></html>

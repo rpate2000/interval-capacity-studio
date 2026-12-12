@@ -34,7 +34,8 @@ A workforce lead needs a next-day staffing plan at 30-minute resolution. The dec
 1. The studio opens on a synthetic launch day for Digital Desk, using the unbuffered calendar model.
 2. Toggle the roster policy with the selected date and cohort held fixed. The curves show required versus rostered seats; the slot ribbon is clickable and supports arrow keys.
 3. Inspect short and excess seat-hours under the chart. These are summed by **site**, whereas curves and the ribbon **pool** seats for display and may mask shortages at individual sites.
-4. Scroll to the evaluation table for that cohort’s full 28-day holdout. Export a 48-row CSV of the selected day’s pooled evidence.
+4. Change occupancy, shrinkage and planned handle time together. The chart, short/excess site seat-hours, and full 28-day comparison recalculate instantly from site-level records. The actual workload reference stays at 83% occupancy and 27% shrinkage; WAPE is unchanged because the levers edit planned capacity, not the arrival forecast.
+5. Export the selected day's 48 half-hours, including your current assumptions and reference inputs. Reset returns to the reference planning case.
 
 ## Data, split, and model
 
@@ -42,7 +43,7 @@ A workforce lead needs a next-day staffing plan at 30-minute resolution. The dec
 - **Days 1–70 (241,920 rows):** Estimate cohort campaign uplift from matched observed launch and non-launch intervals one week apart. No realized launch impact is used as an input on the planning day.
 - **Days 71–84 (48,384 rows):** Freeze the nonnegative 80th-percentile point-forecast residual by cohort and six-hour block. This is not a guarantee of 80% coverage or a full prediction interval.
 - **Days 85–112 (96,768 rows):** Compare day-minus-seven arrivals; a median of the prior four same weekdays with the learned campaign adjustment; and that median plus the frozen buffer. This is a rolling one-day-ahead evaluation: prior observed days in the test window can become lag inputs, but thresholds are not refitted. Results are descriptive, and intervals share common day shocks.
-- **Roster rule:** Round planned offered workload (planned arrivals × assumed average handling seconds) up to whole seats after allowing for 83% occupancy and 27% shrinkage. For comparison, compute required seats from observed arrivals and realized handling time using the same formula. A shortage or surplus of one seat for one interval counts for 0.5 seat-hours. No queue simulation, service-level prediction, transfers, abandonment, or shift feasibility.
+- **Roster rule:** Round planned offered workload (planned arrivals × assumed average handling seconds) up to whole seats after allowing for 83% occupancy and 27% shrinkage. For comparison, compute required seats from observed arrivals and realized handling time using the same formula. A shortage or surplus of one seat for one interval counts for 0.5 seat-hours. No queue simulation, service-level prediction, transfers, abandonment, or shift feasibility. The browser extract encodes three one-byte inputs per site interval (last-week demand, calendar demand, fixed observed seats), allowing exact whole-seat recalculation per site before pooling. The holdout summaries above are for default assumptions.
 
 ## Run from a fresh clone
 
